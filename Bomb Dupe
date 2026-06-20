@@ -1,0 +1,275 @@
+-- 👑 Made by Johan | Bomb Dupe - Brookhaven
+
+local Players = game.Players
+local LocalPlayer = Players.LocalPlayer
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local methodActive = false
+local placeActive = false
+local isFiring = false
+local savedCFrame = nil
+
+-- ==================== GUI ====================
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "BombDupeGUI"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = LocalPlayer.PlayerGui
+
+local Main = Instance.new("Frame")
+Main.Size = UDim2.new(0, 260, 0, 222)
+Main.Position = UDim2.new(0.5, -130, 0.5, -111)
+Main.BackgroundColor3 = Color3.fromRGB(10, 10, 18)
+Main.BorderSizePixel = 0
+Main.Active = true
+Main.Draggable = true
+Main.Parent = ScreenGui
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 10)
+
+-- Top gold line
+local TopBar = Instance.new("Frame")
+TopBar.Size = UDim2.new(1, 0, 0, 2)
+TopBar.BackgroundColor3 = Color3.fromRGB(200, 168, 75)
+TopBar.BorderSizePixel = 0
+TopBar.Parent = Main
+
+-- Header
+local Header = Instance.new("Frame")
+Header.Size = UDim2.new(1, 0, 0, 32)
+Header.Position = UDim2.new(0, 0, 0, 2)
+Header.BackgroundColor3 = Color3.fromRGB(14, 14, 22)
+Header.BorderSizePixel = 0
+Header.Parent = Main
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, -10, 1, 0)
+Title.Position = UDim2.new(0, 10, 0, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "💣  BOMB DUPE"
+Title.TextColor3 = Color3.fromRGB(200, 168, 75)
+Title.TextSize = 12
+Title.Font = Enum.Font.GothamBold
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = Header
+
+local Credit = Instance.new("TextLabel")
+Credit.Size = UDim2.new(1, -10, 0, 16)
+Credit.Position = UDim2.new(0, 0, 0, 36)
+Credit.BackgroundTransparency = 1
+Credit.Text = "👑 Made by Johan"
+Credit.TextColor3 = Color3.fromRGB(200, 168, 75)
+Credit.TextSize = 10
+Credit.Font = Enum.Font.GothamBold
+Credit.TextXAlignment = Enum.TextXAlignment.Right
+Credit.Parent = Main
+
+-- Bomb Count Label
+local CountLabel = Instance.new("TextLabel")
+CountLabel.Size = UDim2.new(1, -20, 0, 16)
+CountLabel.Position = UDim2.new(0, 10, 0, 54)
+CountLabel.BackgroundTransparency = 1
+CountLabel.Text = "💣 Bombs: 0"
+CountLabel.TextColor3 = Color3.fromRGB(180, 160, 80)
+CountLabel.TextSize = 10
+CountLabel.Font = Enum.Font.GothamBold
+CountLabel.TextXAlignment = Enum.TextXAlignment.Left
+CountLabel.Parent = Main
+
+-- Bomb Dupe Button (LEFT)
+local BombBtn = Instance.new("TextButton")
+BombBtn.Size = UDim2.new(0.5, -14, 0, 30)
+BombBtn.Position = UDim2.new(0, 10, 0, 74)
+BombBtn.BackgroundColor3 = Color3.fromRGB(22, 18, 5)
+BombBtn.BorderSizePixel = 0
+BombBtn.Text = "💣  DUPE"
+BombBtn.TextColor3 = Color3.fromRGB(200, 168, 75)
+BombBtn.TextSize = 11
+BombBtn.Font = Enum.Font.GothamBold
+BombBtn.Parent = Main
+Instance.new("UICorner", BombBtn).CornerRadius = UDim.new(0, 7)
+
+-- Stop Button (RIGHT)
+local StopBtn = Instance.new("TextButton")
+StopBtn.Size = UDim2.new(0.5, -14, 0, 30)
+StopBtn.Position = UDim2.new(0.5, 4, 0, 74)
+StopBtn.BackgroundColor3 = Color3.fromRGB(22, 8, 8)
+StopBtn.BorderSizePixel = 0
+StopBtn.Text = "X STOP"
+StopBtn.TextColor3 = Color3.fromRGB(255, 80, 80)
+StopBtn.TextSize = 11
+StopBtn.Font = Enum.Font.GothamBold
+StopBtn.Parent = Main
+Instance.new("UICorner", StopBtn).CornerRadius = UDim.new(0, 7)
+
+-- Place Bomb Button
+local PlaceBtn = Instance.new("TextButton")
+PlaceBtn.Size = UDim2.new(1, -20, 0, 30)
+PlaceBtn.Position = UDim2.new(0, 10, 0, 112)
+PlaceBtn.BackgroundColor3 = Color3.fromRGB(10, 10, 22)
+PlaceBtn.BorderSizePixel = 0
+PlaceBtn.Text = "📍  PLACE BOMB"
+PlaceBtn.TextColor3 = Color3.fromRGB(120, 120, 255)
+PlaceBtn.TextSize = 11
+PlaceBtn.Font = Enum.Font.GothamBold
+PlaceBtn.Parent = Main
+Instance.new("UICorner", PlaceBtn).CornerRadius = UDim.new(0, 7)
+
+-- Equip All Bombs Button
+local EquipBtn = Instance.new("TextButton")
+EquipBtn.Size = UDim2.new(1, -20, 0, 30)
+EquipBtn.Position = UDim2.new(0, 10, 0, 148)
+EquipBtn.BackgroundColor3 = Color3.fromRGB(10, 18, 10)
+EquipBtn.BorderSizePixel = 0
+EquipBtn.Text = "🎒  EQUIP ALL BOMBS"
+EquipBtn.TextColor3 = Color3.fromRGB(100, 200, 100)
+EquipBtn.TextSize = 11
+EquipBtn.Font = Enum.Font.GothamBold
+EquipBtn.Parent = Main
+Instance.new("UICorner", EquipBtn).CornerRadius = UDim.new(0, 7)
+
+-- Strike Bomb Button (BOTTOM)
+local StrikeBtn = Instance.new("TextButton")
+StrikeBtn.Size = UDim2.new(1, -20, 0, 30)
+StrikeBtn.Position = UDim2.new(0, 10, 0, 184)
+StrikeBtn.BackgroundColor3 = Color3.fromRGB(18, 5, 5)
+StrikeBtn.BorderSizePixel = 0
+StrikeBtn.Text = "💥  STRIKE BOMB"
+StrikeBtn.TextColor3 = Color3.fromRGB(255, 80, 40)
+StrikeBtn.TextSize = 11
+StrikeBtn.Font = Enum.Font.GothamBold
+StrikeBtn.Parent = Main
+Instance.new("UICorner", StrikeBtn).CornerRadius = UDim.new(0, 7)
+
+-- ==================== LOGIC ====================
+
+local function countBombs()
+    local count = 0
+    local backpack = LocalPlayer:FindFirstChild("Backpack")
+    local character = LocalPlayer.Character
+    if backpack then
+        for _, item in ipairs(backpack:GetChildren()) do
+            if item.Name == "Bomb" then count = count + 1 end
+        end
+    end
+    if character then
+        for _, item in ipairs(character:GetChildren()) do
+            if item.Name == "Bomb" then count = count + 1 end
+        end
+    end
+    return count
+end
+
+task.spawn(function()
+    while true do
+        CountLabel.Text = "💣 Bombs: " .. countBombs()
+        task.wait(0.5)
+    end
+end)
+
+BombBtn.MouseButton1Click:Connect(function()
+    if methodActive then return end
+
+    local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+    local RootPart = Character:WaitForChild("HumanoidRootPart")
+    local Bomb = workspace:WaitForChild("WorkspaceCom")
+        :WaitForChild("001_CriminalWeapons")
+        :WaitForChild("GiveTools")
+        :WaitForChild("Bomb")
+
+    savedCFrame = RootPart.CFrame
+    methodActive = true
+    BombBtn.TextColor3 = Color3.fromRGB(100, 80, 20)
+
+    task.spawn(function()
+        while methodActive do
+            if Bomb and RootPart then
+                RootPart.CFrame = Bomb.CFrame
+                fireclickdetector(Bomb.ClickDetector)
+                task.wait(0.00001)
+            else
+                task.wait(0.0001)
+            end
+        end
+    end)
+end)
+
+StopBtn.MouseButton1Click:Connect(function()
+    if not methodActive then return end
+    methodActive = false
+    BombBtn.TextColor3 = Color3.fromRGB(200, 168, 75)
+
+    local Character = LocalPlayer.Character
+    if Character then
+        local RootPart = Character:FindFirstChild("HumanoidRootPart")
+        if RootPart and savedCFrame then
+            RootPart.CFrame = savedCFrame
+        end
+    end
+end)
+
+-- Place Bomb: fires all bombs from character/backpack in front of you
+PlaceBtn.MouseButton1Down:Connect(function()
+    if isFiring then return end
+    isFiring = true
+
+    local bombs = {}
+    if LocalPlayer.Character then
+        for _, v in pairs(LocalPlayer.Character:GetChildren()) do
+            if v.Name == "Bomb" then
+                table.insert(bombs, v)
+            end
+        end
+    end
+
+    if #bombs == 0 then
+        for _, v in pairs(LocalPlayer.Backpack:GetChildren()) do
+            if v.Name == "Bomb" then
+                v.Parent = LocalPlayer.Character
+                table.insert(bombs, v)
+            end
+        end
+    end
+
+    if #bombs > 0 then
+        local char = LocalPlayer.Character
+        if char and char:FindFirstChild("HumanoidRootPart") then
+            local spawnPos = char.HumanoidRootPart.CFrame * CFrame.new(0, 0, -5)
+            for _, bomb in pairs(bombs) do
+                task.spawn(function()
+                    if bomb:FindFirstChild("RemoteEvent") then
+                        bomb.RemoteEvent:FireServer("PlaceBomb", spawnPos)
+                    end
+                    bomb:Activate()
+                end)
+            end
+        end
+    end
+
+    isFiring = false
+end)
+
+EquipBtn.MouseButton1Click:Connect(function()
+    local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+    local backpack = LocalPlayer:FindFirstChild("Backpack")
+    if not backpack then return end
+
+    for _, item in ipairs(backpack:GetChildren()) do
+        if item.Name == "Bomb" then
+            item.Parent = Character
+        end
+    end
+end)
+
+StrikeBtn.MouseButton1Click:Connect(function()
+    local Character = LocalPlayer.Character
+    if not Character then return end
+
+    task.spawn(function()
+        local VirtualInputManager = game:GetService("VirtualInputManager")
+        VirtualInputManager:SendMouseButtonEvent(500, 500, 0, true, game, 0)
+        task.wait(1.5)
+        VirtualInputManager:SendMouseButtonEvent(500, 500, 0, false, game, 0)
+        local args = { [1] = "Bomb" .. LocalPlayer.Name }
+        ReplicatedStorage:WaitForChild("RE"):WaitForChild("1Blo1wBomb1sServe1r"):FireServer(unpack(args))
+    end)
+end)
